@@ -1,13 +1,15 @@
-const CACHE_NAME = 'rxconcurso-pwa-v1';
+const CACHE_NAME = 'rxconcurso-pwa-v2';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
+  './css/report.css',
   './js/storage.js',
   './js/analytics.js',
   './js/charts.js',
+  './js/report.js',
   './js/app.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

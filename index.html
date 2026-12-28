@@ -13,6 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/report.css">
 </head>
 <body>
   <div class="app-shell">
@@ -48,6 +49,9 @@
       <div class="topbar-actions">
         <button id="btnInstallApp" class="btn-icon hidden" type="button" title="Instalar aplicativo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        </button>
+        <button id="btnOpenReportTop" class="btn btn-secondary btn-sm" type="button" title="Gerar Relatório Raio-X em PDF">
+          <span>Relatório PDF</span>
         </button>
         <button id="btnQuickRegister" class="btn btn-primary btn-sm" type="button">
           <span>+ Questões</span>
@@ -367,7 +371,7 @@
             <div class="backup-actions">
               <button id="btnExportJson" class="btn btn-primary" type="button">Exportar Backup (.json)</button>
               <button id="btnImportJson" class="btn btn-secondary" type="button">Restaurar Backup (.json)</button>
-              <button id="btnExportCsv" class="btn btn-ghost" type="button">Exportar Relatório (.csv)</button>
+              <button id="btnExportPdfReport" class="btn btn-secondary" type="button">Gerar Relatório Raio-X (PDF)</button>
               <input id="fileImportJson" type="file" accept=".json,application/json" class="hidden">
             </div>
             <p id="lastBackupInfo" class="muted-note"></p>
@@ -441,12 +445,29 @@
     </div>
   </div>
 
+  <!-- Report Preview & Print Overlay -->
+  <div id="rxReportOverlay" class="rx-report-overlay hidden" role="dialog" aria-modal="true" aria-label="Prévia do Relatório Raio-X PDF">
+    <div class="rx-report-toolbar no-print">
+      <div class="rx-report-toolbar-left">
+        <strong>Relatório Raio-X (3 páginas A4)</strong>
+        <span id="rxReportToolbarSub" class="rx-toolbar-sub">Pronto para salvar em PDF</span>
+      </div>
+      <div class="rx-report-toolbar-actions">
+        <button id="btnReportConfigure" class="btn btn-secondary btn-sm" type="button">Alterar período / nome</button>
+        <button id="btnReportPrintPdf" class="btn btn-primary btn-sm" type="button">Salvar / Imprimir PDF</button>
+        <button id="btnReportClose" class="btn btn-ghost btn-sm" type="button">Fechar</button>
+      </div>
+    </div>
+    <div id="rxReportPages" class="rx-report-pages"></div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script src="./js/storage.js"></script>
   <script src="./js/analytics.js"></script>
   <script src="./js/charts.js"></script>
+  <script src="./js/report.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

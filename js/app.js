@@ -1083,30 +1083,113 @@
     toast('Backup .json exportado com sucesso!', 'success');
   }
 
-  function exportReportCsv() {
-    const rows = [
-      ['Matéria', 'Tópico', 'Questões', 'Acertos', 'Erros', '% Acertos', '% Erros', 'Situação'],
-    ];
-    analytics.topics.forEach((t) => {
-      rows.push([
-        t.subjectName,
-        t.name,
-        t.total,
-        t.correct,
-        t.wrong,
-        t.total > 0 ? t.accuracyPct.toFixed(1).replace('.', ',') + '%' : '0%',
-        t.total > 0 ? t.errorPct.toFixed(1).replace('.', ',') + '%' : '0%',
-        bandLabel(t.band),
-      ]);
-    });
+  // ==================== EXECUTIVE PDF REPORT ====================
+  function openReportConfigModal() {
+    const months = window.RXReport.getAvailableMonths(appState);
+    const defaultMonth = months[0] || todayISO().slice(0, 7);
+    const savedName = appState.settings.studentName || '';
+    const savedPlan = appState.settings.planName || '';
+    const savedGoal = appState.settings.dailyQuestionGoal || 20;
 
-    const csv =
-      '\uFEFF' +
-      rows
-        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
-        .join('\r\n');
-    downloadFile(`rxconcurso-relatorio-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8');
-    toast('Relatório CSV exportado!', 'success');
+    const monthOptions = months
+      .map((ym) => `<option value="${esc(ym)}">${esc(window.RXReport.monthLabel(ym))}</option>`)
+      .join('');
+
+    openModal(
+      'Gerar Relatório Raio-X (PDF)',
+      `
+      <form id="modalReportForm" class="stack-form">
+        <p class="card-sub" style="margin:0;">
+          Gera um relatório visual completo de 3 páginas A4 (visão geral e constância, desempenho por disciplina/tópico e cobertura do edital) pronto para salvar em PDF.
+        </p>
+        <div class="two-cols">
+          <div class="field-group">
+            <label for="repStudentName">Seu nome</label>
+            <input id="repStudentName" class="input" type="text" maxlength="80" placeholder="Ex: Gabriel" value="${esc(savedName)}">
+          </div>
+          <div class="field-group">
+            <label for="repPlanName">Concurso / Plano</label>
+            <input id="repPlanName" class="input" type="text" maxlength="80" placeholder="Ex: Investigador PCMG" value="${esc(savedPlan)}">
+          </div>
+        </div>
+
+        <div class="two-cols">
+          <div class="field-group">
+            <label for="repPeriodMode">Período da análise</label>
+            <select id="repPeriodMode" class="select">
+              <option value="month">Mês específico</option>
+              <option value="all">Todo o período (acumulado)</option>
+            </select>
+          </div>
+          <div class="field-group" id="repMonthGroup">
+            <label for="repMonthKey">Mês</label>
+            <select id="repMonthKey" class="select">${monthOptions}</select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="repDailyGoal">Meta diária de questões (para o calendário de constância)</label>
+          <input id="repDailyGoal" class="input" type="number" min="1" max="500" value="${savedGoal}" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="mCancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Visualizar Relatório PDF</button>
+        </div>
+      </form>
+      `,
+      (body) => {
+        const modeSel = body.querySelector('#repPeriodMode');
+        const monthGroup = body.querySelector('#repMonthGroup');
+        const monthSel = body.querySelector('#repMonthKey');
+        monthSel.value = defaultMonth;
+
+        modeSel.addEventListener('change', () => {
+          monthGroup.style.opacity = modeSel.value === 'month' ? '1' : '0.45';
+          monthSel.disabled = modeSel.value !== 'month';
+        });
+
+        body.querySelector('#mCancel').addEventListener('click', closeModal);
+        body.querySelector('#modalReportForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const studentName = body.querySelector('#repStudentName').value.trim();
+          const planName = body.querySelector('#repPlanName').value.trim();
+          const periodMode = modeSel.value;
+          const monthKey = monthSel.value;
+          const dailyGoal = Math.max(1, Math.min(500, Number(body.querySelector('#repDailyGoal').value) || 20));
+
+          appState.settings.studentName = studentName;
+          appState.settings.planName = planName;
+          appState.settings.dailyQuestionGoal = dailyGoal;
+          appState = await saveState(appState);
+
+          closeModal();
+          openReportPreview({ studentName, planName, periodMode, monthKey, dailyGoal });
+        });
+      }
+    );
+  }
+
+  function openReportPreview(options) {
+    const rendered = window.RXReport.renderReportHtml(appState, options);
+    $('rxReportPages').innerHTML = rendered.html;
+    $('rxReportToolbarSub').textContent = rendered.subtitle;
+    $('rxReportOverlay').classList.remove('hidden');
+    $('rxReportPages').scrollTop = 0;
+  }
+
+  function closeReportPreview() {
+    $('rxReportOverlay').classList.add('hidden');
+  }
+
+  function printReportPdf() {
+    const prevTitle = document.title;
+    const sub = ($('rxReportToolbarSub').textContent || 'RaioX').replace(/[^\wÀ-ÿ-]+/g, '-');
+    document.title = `RXCONCURSO-${sub}`;
+    window.print();
+    setTimeout(() => {
+      document.title = prevTitle;
+    }, 500);
   }
 
   function handleImportFile(file) {
@@ -1170,6 +1253,7 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
+    $('btnOpenReportTop').addEventListener('click', openReportConfigModal);
     $('btnQuickRegister').addEventListener('click', () => openQuickRegister('', ''));
     $('btnToggleTheme').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
@@ -1332,7 +1416,13 @@
 
     // Backup & settings
     $('btnExportJson').addEventListener('click', exportBackupJson);
-    $('btnExportCsv').addEventListener('click', exportReportCsv);
+    $('btnExportPdfReport').addEventListener('click', openReportConfigModal);
+    $('btnReportConfigure').addEventListener('click', () => {
+      closeReportPreview();
+      openReportConfigModal();
+    });
+    $('btnReportPrintPdf').addEventListener('click', printReportPdf);
+    $('btnReportClose').addEventListener('click', closeReportPreview);
     $('btnImportJson').addEventListener('click', () => {
       $('fileImportJson').value = '';
       $('fileImportJson').click();
@@ -1400,8 +1490,9 @@
       if (e.target === $('modalBackdrop')) closeModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !$('modalBackdrop').classList.contains('hidden')) {
-        closeModal();
+      if (e.key === 'Escape') {
+        if (!$('modalBackdrop').classList.contains('hidden')) closeModal();
+        else if (!$('rxReportOverlay').classList.contains('hidden')) closeReportPreview();
       }
     });
 

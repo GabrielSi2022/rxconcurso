@@ -20,7 +20,7 @@ Aplicativo **PWA 100% offline-first** para monitorar sua progressão em questõe
   - **Importar Edital Completo** em texto (`# Nome da Matéria` seguido pelos tópicos).
 - **100% Offline + Backup Seguro:**
   - Salvamento automático local (`IndexedDB` + fallback em `localStorage`).
-  - **Exportar Backup (.json)**, **Restaurar Backup (.json)** (substituindo ou mesclando dados) e **Exportar Relatório (.csv)** para Excel.
+  - **Exportar Backup (.json)**, **Restaurar Backup (.json)** (substituindo ou mesclando dados) e **Gerar Relatório Raio-X (PDF)** em 3 páginas A4 (visão geral e constância no calendário, acertos por disciplina e tópicos prioritários, e cobertura do edital).
   - Tema **Escuro e Claro** alternável e metas de desempenho personalizáveis.
 
 ---

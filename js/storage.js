@@ -26,6 +26,9 @@
         warningMin: 60,
         strongMin: 80,
         lastBackupAt: null,
+        studentName: '',
+        planName: '',
+        dailyQuestionGoal: 20,
       },
     };
   }
@@ -149,6 +152,11 @@
       strongMin = Math.min(100, Math.max(80, warningMin + 10));
     }
 
+    let dailyQuestionGoal = Number(rawSet.dailyQuestionGoal);
+    if (!Number.isFinite(dailyQuestionGoal) || dailyQuestionGoal < 1 || dailyQuestionGoal > 500) {
+      dailyQuestionGoal = 20;
+    }
+
     return {
       subjects,
       topics,
@@ -157,6 +165,9 @@
         warningMin,
         strongMin,
         lastBackupAt: rawSet.lastBackupAt || null,
+        studentName: typeof rawSet.studentName === 'string' ? rawSet.studentName.trim().slice(0, 80) : '',
+        planName: typeof rawSet.planName === 'string' ? rawSet.planName.trim().slice(0, 80) : '',
+        dailyQuestionGoal: Math.round(dailyQuestionGoal),
       },
     };
   }
