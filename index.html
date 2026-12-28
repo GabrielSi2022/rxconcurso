@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020" id="metaThemeColor">
+  <meta name="description" content="RXCONCURSO — Monitor offline-first de desempenho em questões de concursos por matéria e tópico do edital.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RXCONCURSO">
+  <title>RXCONCURSO — Raio-X das Questões</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">RX</div>
+        <div class="brand-text">
+          <h1>RXCONCURSO</h1>
+          <span class="brand-subtitle">Raio-X de Questões</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Navegação principal">
+        <button class="nav-btn active" data-tab="painel" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          <span>Painel</span>
+        </button>
+        <button class="nav-btn" data-tab="ranking" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/></svg>
+          <span>Ranking</span>
+        </button>
+        <button class="nav-btn" data-tab="registrar" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <span>Registrar</span>
+        </button>
+        <button class="nav-btn" data-tab="edital" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>
+          <span>Edital &amp; Dados</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnInstallApp" class="btn-icon hidden" type="button" title="Instalar aplicativo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        </button>
+        <button id="btnQuickRegister" class="btn btn-primary btn-sm" type="button">
+          <span>+ Questões</span>
+        </button>
+        <button id="btnToggleTheme" class="btn-icon" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+          <svg id="iconSun" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ==================== TAB 1: PAINEL ==================== -->
+      <section id="tab-painel" class="tab-panel active" aria-label="Painel Geral">
+        <div id="emptyOnboarding" class="card onboarding-card hidden">
+          <div class="onboarding-icon">RX</div>
+          <h2>Bem-vindo ao RXCONCURSO</h2>
+          <p>
+            Cadastre as matérias e tópicos do seu edital e lance cada bateria de questões resolvidas para acompanhar sua taxa de acerto, pontos fracos e evolução.
+          </p>
+          <div class="onboarding-actions">
+            <button id="btnStartEdital" class="btn btn-primary" type="button">Cadastrar meu Edital</button>
+            <button id="btnLoadDemo" class="btn btn-secondary" type="button">Testar com dados de exemplo</button>
+          </div>
+        </div>
+
+        <!-- Global KPIs -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Questões Resolvidas</span>
+            <strong id="kpiTotalQuestions" class="kpi-value">0</strong>
+            <span id="kpiSessionsCount" class="kpi-sub">0 baterias registradas</span>
+          </article>
+
+          <article class="kpi-card kpi-highlight">
+            <span class="kpi-label">Acerto Geral</span>
+            <strong id="kpiAccuracyPct" class="kpi-value">--%</strong>
+            <span id="kpiCorrectWrong" class="kpi-sub">0 acertos · 0 erros</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Erro Geral</span>
+            <strong id="kpiErrorPct" class="kpi-value text-danger">--%</strong>
+            <span id="kpiStatusLabel" class="kpi-sub">Sem questões ainda</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Edital Praticado</span>
+            <strong id="kpiCoverage" class="kpi-value">0/0</strong>
+            <span id="kpiSubjectsCount" class="kpi-sub">0 matérias cadastradas</span>
+          </article>
+        </div>
+
+        <!-- Quick Insights Strip (Best / Worst) -->
+        <div id="insightsStrip" class="insights-grid hidden">
+          <div class="insight-card insight-danger">
+            <div class="insight-head">
+              <span class="dot dot-danger"></span>
+              <span>Ponto Crítico (Menor Acerto)</span>
+            </div>
+            <div id="insightWorstTopic" class="insight-body"></div>
+          </div>
+          <div class="insight-card insight-success">
+            <div class="insight-head">
+              <span class="dot dot-success"></span>
+              <span>Maior Domínio (Maior Acerto)</span>
+            </div>
+            <div id="insightBestTopic" class="insight-body"></div>
+          </div>
+        </div>
+
+        <!-- Charts Row: Donut + Evolution -->
+        <div class="charts-top-grid">
+          <section class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Desempenho Global</h3>
+                <p class="card-sub">Proporção total de acertos e erros</p>
+              </div>
+            </div>
+            <div id="globalDonutChart" class="chart-container donut-container"></div>
+            <div id="bandBreakdown" class="band-breakdown"></div>
+          </section>
+
+          <section class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Evolução Diária</h3>
+                <p class="card-sub">Taxa de acerto (%) nas últimas sessões</p>
+              </div>
+              <span id="evolutionSummary" class="pill pill-muted">Últimos dias</span>
+            </div>
+            <div id="evolutionChart" class="chart-container evolution-container"></div>
+          </section>
+        </div>
+
+        <!-- Main Bar Chart: Acertos x Erros por Matéria ou Tópico -->
+        <section class="card chart-card">
+          <div class="card-header wrap-header">
+            <div>
+              <h3>Gráfico de Acertos &times; Erros</h3>
+              <p class="card-sub">Compare seu percentual de acertos e erros por disciplina ou tópico</p>
+            </div>
+            <div class="chart-controls">
+              <div class="segmented" role="tablist" aria-label="Modo do gráfico">
+                <button id="chartModeSubject" class="seg-btn active" type="button" data-chart-mode="subject">Por Matéria</button>
+                <button id="chartModeTopic" class="seg-btn" type="button" data-chart-mode="topic">Por Tópico</button>
+              </div>
+              <select id="chartSubjectFilter" class="select-sm hidden" aria-label="Filtrar matéria no gráfico">
+                <option value="all">Todas as matérias</option>
+              </select>
+              <select id="chartSortOrder" class="select-sm" aria-label="Ordenação do gráfico">
+                <option value="worst">Piores primeiro</option>
+                <option value="best">Melhores primeiro</option>
+                <option value="volume">Mais questões</option>
+                <option value="name">Ordem alfabética</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch swatch-success"></i> % Acertos</span>
+            <span class="legend-item"><i class="swatch swatch-danger"></i> % Erros</span>
+            <span class="legend-hint">Toque em um item para registrar questões</span>
+          </div>
+
+          <div id="performanceBarChart" class="bar-chart-list"></div>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 2: RANKING ==================== -->
+      <section id="tab-ranking" class="tab-panel" aria-label="Ranking de Desempenho">
+        <div class="section-head">
+          <div>
+            <h2>Ranking &amp; Diagnóstico</h2>
+            <p class="section-sub">Descubra exatamente onde você está melhor e onde precisa reforçar</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Tipo de ranking">
+            <button id="rankModeSubjects" class="seg-btn active" type="button" data-rank-mode="subject">Disciplinas</button>
+            <button id="rankModeTopics" class="seg-btn" type="button" data-rank-mode="topic">Tópicos</button>
+          </div>
+        </div>
+
+        <!-- Highlights: Piores vs Melhores -->
+        <div id="rankingHighlights" class="highlights-grid">
+          <section class="card highlight-card">
+            <div class="highlight-title">
+              <span class="badge badge-danger">Foco de Revisão</span>
+              <h3 id="hlWorstTitle">Disciplinas mais abaixo</h3>
+            </div>
+            <div id="hlWorstList" class="mini-rank-list"></div>
+          </section>
+
+          <section class="card highlight-card">
+            <div class="highlight-title">
+              <span class="badge badge-success">Pontos Fortes</span>
+              <h3 id="hlBestTitle">Melhores disciplinas</h3>
+            </div>
+            <div id="hlBestList" class="mini-rank-list"></div>
+          </section>
+        </div>
+
+        <!-- Filter & Full List -->
+        <section class="card">
+          <div class="filter-bar">
+            <input id="rankSearchInput" class="input" type="search" placeholder="Buscar matéria ou tópico...">
+            <select id="rankSubjectFilter" class="select hidden" aria-label="Filtrar por matéria">
+              <option value="all">Todas as matérias</option>
+            </select>
+            <select id="rankStatusFilter" class="select" aria-label="Filtrar por faixa">
+              <option value="all">Todas as faixas</option>
+              <option value="critical">Crítico (abaixo da atenção)</option>
+              <option value="warning">Atenção (intermediário)</option>
+              <option value="strong">Forte (na meta)</option>
+              <option value="unstarted">Sem questões</option>
+            </select>
+            <select id="rankSortSelect" class="select" aria-label="Ordenar ranking">
+              <option value="worst">Menor % de acerto</option>
+              <option value="best">Maior % de acerto</option>
+              <option value="most_questions">Mais questões resolvidas</option>
+              <option value="least_questions">Menos questões resolvidas</option>
+              <option value="name">Ordem alfabética</option>
+            </select>
+          </div>
+
+          <div id="rankingCountBar" class="list-meta-bar"></div>
+          <div id="rankingFullList" class="rank-list"></div>
+        </section>
+      </section>
+
+      <!-- ==================== TAB 3: REGISTRAR ==================== -->
+      <section id="tab-registrar" class="tab-panel" aria-label="Registrar Questões">
+        <div class="register-layout">
+          <!-- Form Card -->
+          <section class="card form-card">
+            <div class="card-header">
+              <div>
+                <h2 id="sessionFormTitle">Registrar Questões</h2>
+                <p class="card-sub">Lance sua bateria e atualize gráficos e rankings na hora</p>
+              </div>
+              <button id="btnCancelEditSession" class="btn btn-ghost btn-sm hidden" type="button">Cancelar edição</button>
+            </div>
+
+            <form id="sessionForm" class="stack-form">
+              <input type="hidden" id="editSessionId" value="">
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="regSubject">Matéria</label>
+                  <button id="btnInlineAddSubject" class="btn-link" type="button">+ Nova matéria</button>
+                </div>
+                <select id="regSubject" class="select" required>
+                  <option value="">Selecione uma matéria...</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="regTopic">Tópico do Edital</label>
+                  <button id="btnInlineAddTopic" class="btn-link" type="button">+ Novo tópico</button>
+                </div>
+                <select id="regTopic" class="select" required disabled>
+                  <option value="">Selecione a matéria primeiro...</option>
+                </select>
+              </div>
+
+              <!-- Input mode switcher -->
+              <div class="field-group">
+                <label>Forma de preenchimento</label>
+                <div class="segmented full-width">
+                  <button id="modeTotalCorrect" class="seg-btn active" type="button" data-input-mode="total_correct">Total + Acertos</button>
+                  <button id="modeCorrectWrong" class="seg-btn" type="button" data-input-mode="correct_wrong">Acertos + Erros</button>
+                </div>
+              </div>
+
+              <div class="two-cols">
+                <div class="field-group" id="groupFieldA">
+                  <label id="labelFieldA" for="regFieldA">Questões respondidas</label>
+                  <input id="regFieldA" class="input input-lg" type="number" min="0" max="9999" inputmode="numeric" placeholder="Ex: 10" required>
+                </div>
+                <div class="field-group" id="groupFieldB">
+                  <label id="labelFieldB" for="regFieldB">Acertos</label>
+                  <input id="regFieldB" class="input input-lg" type="number" min="0" max="9999" inputmode="numeric" placeholder="Ex: 8" required>
+                </div>
+              </div>
+
+              <!-- Live Preview Box -->
+              <div id="regPreview" class="reg-preview">
+                <div class="reg-preview-numbers">
+                  <span>Respondidas: <strong id="prevTotal">0</strong></span>
+                  <span class="text-success">Acertos: <strong id="prevCorrect">0</strong> (<span id="prevAccPct">0%</span>)</span>
+                  <span class="text-danger">Erros: <strong id="prevWrong">0</strong> (<span id="prevErrPct">0%</span>)</span>
+                </div>
+                <div class="progress-track">
+                  <div id="prevBarCorrect" class="progress-fill fill-success" style="width: 0%"></div>
+                  <div id="prevBarWrong" class="progress-fill fill-danger" style="width: 0%"></div>
+                </div>
+                <div id="regValidationError" class="field-error hidden"></div>
+              </div>
+
+              <div class="two-cols">
+                <div class="field-group">
+                  <label for="regDate">Data</label>
+                  <input id="regDate" class="input" type="date" required>
+                </div>
+                <div class="field-group">
+                  <label for="regNote">Observação / Banca (opcional)</label>
+                  <input id="regNote" class="input" type="text" maxlength="120" placeholder="Ex: Cebraspe, Caderno 02">
+                </div>
+              </div>
+
+              <button id="btnSaveSession" class="btn btn-primary btn-lg btn-block" type="submit">
+                Salvar Registro
+              </button>
+            </form>
+          </section>
+
+          <!-- History Card -->
+          <section class="card history-card">
+            <div class="card-header wrap-header">
+              <div>
+                <h3>Histórico de Baterias</h3>
+                <p id="historySummary" class="card-sub">Últimos registros salvos</p>
+              </div>
+              <select id="historySubjectFilter" class="select-sm" aria-label="Filtrar histórico por matéria">
+                <option value="all">Todas as matérias</option>
+              </select>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: EDITAL & DADOS ==================== -->
+      <section id="tab-edital" class="tab-panel" aria-label="Edital e Dados">
+        <div class="section-head">
+          <div>
+            <h2>Edital &amp; Dados</h2>
+            <p class="section-sub">Gerencie matérias, tópicos, metas e backups de segurança</p>
+          </div>
+          <div class="head-actions">
+            <button id="btnImportFullEdital" class="btn btn-secondary btn-sm" type="button">Importar Edital (Texto)</button>
+            <button id="btnAddSubject" class="btn btn-primary btn-sm" type="button">+ Nova Matéria</button>
+          </div>
+        </div>
+
+        <!-- Subjects & Topics Accordion -->
+        <div id="subjectsContainer" class="subjects-list"></div>
+
+        <!-- Backup & Settings Grid -->
+        <div class="settings-grid">
+          <section class="card">
+            <h3>Backup &amp; Restauração</h3>
+            <p class="card-sub">Seus dados ficam salvos offline neste aparelho. Faça backups periódicos em arquivo <code>.json</code> para guardar no Drive ou transferir para outro celular.</p>
+            <div class="backup-actions">
+              <button id="btnExportJson" class="btn btn-primary" type="button">Exportar Backup (.json)</button>
+              <button id="btnImportJson" class="btn btn-secondary" type="button">Restaurar Backup (.json)</button>
+              <button id="btnExportCsv" class="btn btn-ghost" type="button">Exportar Relatório (.csv)</button>
+              <input id="fileImportJson" type="file" accept=".json,application/json" class="hidden">
+            </div>
+            <p id="lastBackupInfo" class="muted-note"></p>
+          </section>
+
+          <section class="card">
+            <h3>Metas de Desempenho</h3>
+            <p class="card-sub">Personalize as faixas de cores (Crítico, Atenção e Forte) usadas nos rankings e gráficos.</p>
+            <form id="settingsForm" class="stack-form">
+              <div class="two-cols">
+                <div class="field-group">
+                  <label for="settingWarningMin">Atenção a partir de (%)</label>
+                  <input id="settingWarningMin" class="input" type="number" min="10" max="95" value="60" required>
+                </div>
+                <div class="field-group">
+                  <label for="settingStrongMin">Forte / Meta a partir de (%)</label>
+                  <input id="settingStrongMin" class="input" type="number" min="20" max="100" value="80" required>
+                </div>
+              </div>
+              <div class="band-preview-pills">
+                <span class="badge badge-danger" id="previewBandCrit">Crítico: &lt; 60%</span>
+                <span class="badge badge-warning" id="previewBandWarn">Atenção: 60% – 79%</span>
+                <span class="badge badge-success" id="previewBandStrong">Forte: &ge; 80%</span>
+              </div>
+              <button class="btn btn-secondary" type="submit">Salvar Metas</button>
+            </form>
+          </section>
+
+          <section class="card danger-zone">
+            <h3>Zona de Manutenção</h3>
+            <p class="card-sub">Ações irreversíveis. Recomendamos exportar um backup antes de continuar.</p>
+            <div class="backup-actions">
+              <button id="btnLoadDemoFromSettings" class="btn btn-ghost" type="button">Carregar Exemplo de Edital</button>
+              <button id="btnClearSessions" class="btn btn-danger-outline" type="button">Zerar Apenas Histórico de Questões</button>
+              <button id="btnResetAll" class="btn btn-danger" type="button">Apagar Tudo (Edital + Histórico)</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegação inferior">
+      <button class="bnav-btn active" data-tab="painel" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Painel</span>
+      </button>
+      <button class="bnav-btn" data-tab="ranking" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 21H2V9h5.5v12zm7.25-18h-5.5v18h5.5V3zM22 11h-5.5v10H22V11z"/></svg>
+        <span>Ranking</span>
+      </button>
+      <button class="bnav-btn" data-tab="registrar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        <span>Registrar</span>
+      </button>
+      <button class="bnav-btn" data-tab="edital" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>
+        <span>Edital</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Título</h3>
+        <button id="btnCloseModal" class="btn-icon" type="button" aria-label="Fechar modal">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/analytics.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
