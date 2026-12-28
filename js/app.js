@@ -92,8 +92,49 @@
     $('iconMoon').classList.toggle('hidden', t === 'dark');
   }
 
-  // ==================== NAVIGATION ====================
-  function switchTab(tabName) {
+  // ==================== NAVIGATION & MOBILE BACK BUTTON ====================
+  const VALID_TABS = new Set(['painel', 'ranking', 'registrar', 'edital']);
+  let ignoreNextPopState = false;
+
+  function initHistoryNavigation() {
+    const hashTab = (location.hash || '').replace('#', '');
+    const initialTab = VALID_TABS.has(hashTab) ? hashTab : 'painel';
+    ui.activeTab = initialTab;
+    try {
+      history.replaceState({ rxApp: true, tab: initialTab, layer: 'tab' }, '', `#${initialTab}`);
+    } catch (_) {}
+
+    if (initialTab !== 'painel') {
+      switchTab(initialTab, true);
+    }
+
+    window.addEventListener('popstate', (event) => {
+      if (ignoreNextPopState) {
+        ignoreNextPopState = false;
+        return;
+      }
+
+      if (!$('rxReportOverlay').classList.contains('hidden')) {
+        closeReportPreview(true);
+        return;
+      }
+
+      if (!$('modalBackdrop').classList.contains('hidden')) {
+        closeModal(true);
+        return;
+      }
+
+      const st = event.state;
+      const targetTab = st && VALID_TABS.has(st.tab) ? st.tab : 'painel';
+      if (targetTab !== ui.activeTab) {
+        switchTab(targetTab, true);
+      }
+    });
+  }
+
+  function switchTab(tabName, fromPopState = false) {
+    if (!VALID_TABS.has(tabName)) return;
+    const changed = tabName !== ui.activeTab;
     ui.activeTab = tabName;
     document.querySelectorAll('.tab-panel').forEach((p) => {
       p.classList.toggle('active', p.id === `tab-${tabName}`);
@@ -102,6 +143,12 @@
       btn.classList.toggle('active', btn.dataset.tab === tabName);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (!fromPopState && changed) {
+      try {
+        history.pushState({ rxApp: true, tab: tabName, layer: 'tab' }, '', `#${tabName}`);
+      } catch (_) {}
+    }
   }
 
   function openQuickRegister(subjectId, topicId) {
@@ -118,16 +165,30 @@
   }
 
   // ==================== MODAL SYSTEM ====================
-  function openModal(title, htmlContent, onMount) {
+  function openModal(title, htmlContent, onMount, replaceHistory = false) {
     $('modalTitle').textContent = title;
     $('modalBody').innerHTML = htmlContent;
     $('modalBackdrop').classList.remove('hidden');
+
+    try {
+      const stateObj = { rxApp: true, tab: ui.activeTab, layer: 'modal' };
+      if (replaceHistory) history.replaceState(stateObj, '', `#${ui.activeTab}`);
+      else history.pushState(stateObj, '', `#${ui.activeTab}`);
+    } catch (_) {}
+
     if (typeof onMount === 'function') onMount($('modalBody'));
   }
 
-  function closeModal() {
+  function closeModal(fromPopState = false) {
+    const isPop = fromPopState === true;
+    if ($('modalBackdrop').classList.contains('hidden')) return;
     $('modalBackdrop').classList.add('hidden');
     $('modalBody').innerHTML = '';
+
+    if (!isPop && history.state && history.state.layer === 'modal') {
+      ignoreNextPopState = true;
+      history.back();
+    }
   }
 
   // ==================== RENDER ALL ====================
@@ -1084,7 +1145,7 @@
   }
 
   // ==================== EXECUTIVE PDF REPORT ====================
-  function openReportConfigModal() {
+  function openReportConfigModal(replaceHistory = false) {
     const months = window.RXReport.getAvailableMonths(appState);
     const defaultMonth = months[0] || todayISO().slice(0, 7);
     const savedName = appState.settings.studentName || '';
@@ -1163,23 +1224,37 @@
           appState.settings.dailyQuestionGoal = dailyGoal;
           appState = await saveState(appState);
 
-          closeModal();
-          openReportPreview({ studentName, planName, periodMode, monthKey, dailyGoal });
+          closeModal(true);
+          openReportPreview({ studentName, planName, periodMode, monthKey, dailyGoal }, true);
         });
-      }
+      },
+      replaceHistory
     );
   }
 
-  function openReportPreview(options) {
+  function openReportPreview(options, replaceHistory = false) {
     const rendered = window.RXReport.renderReportHtml(appState, options);
     $('rxReportPages').innerHTML = rendered.html;
     $('rxReportToolbarSub').textContent = rendered.subtitle;
     $('rxReportOverlay').classList.remove('hidden');
     $('rxReportPages').scrollTop = 0;
+
+    try {
+      const stateObj = { rxApp: true, tab: ui.activeTab, layer: 'report' };
+      if (replaceHistory) history.replaceState(stateObj, '', `#${ui.activeTab}`);
+      else history.pushState(stateObj, '', `#${ui.activeTab}`);
+    } catch (_) {}
   }
 
-  function closeReportPreview() {
+  function closeReportPreview(fromPopState = false) {
+    const isPop = fromPopState === true;
+    if ($('rxReportOverlay').classList.contains('hidden')) return;
     $('rxReportOverlay').classList.add('hidden');
+
+    if (!isPop && history.state && history.state.layer === 'report') {
+      ignoreNextPopState = true;
+      history.back();
+    }
   }
 
   function printReportPdf() {
@@ -1253,7 +1328,7 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    $('btnOpenReportTop').addEventListener('click', openReportConfigModal);
+    $('btnOpenReportTop').addEventListener('click', () => openReportConfigModal(false));
     $('btnQuickRegister').addEventListener('click', () => openQuickRegister('', ''));
     $('btnToggleTheme').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
@@ -1416,13 +1491,13 @@
 
     // Backup & settings
     $('btnExportJson').addEventListener('click', exportBackupJson);
-    $('btnExportPdfReport').addEventListener('click', openReportConfigModal);
+    $('btnExportPdfReport').addEventListener('click', () => openReportConfigModal(false));
     $('btnReportConfigure').addEventListener('click', () => {
-      closeReportPreview();
-      openReportConfigModal();
+      closeReportPreview(true);
+      openReportConfigModal(true);
     });
     $('btnReportPrintPdf').addEventListener('click', printReportPdf);
-    $('btnReportClose').addEventListener('click', closeReportPreview);
+    $('btnReportClose').addEventListener('click', () => closeReportPreview(false));
     $('btnImportJson').addEventListener('click', () => {
       $('fileImportJson').value = '';
       $('fileImportJson').click();
@@ -1485,14 +1560,14 @@
     });
 
     // Modal closing
-    $('btnCloseModal').addEventListener('click', closeModal);
+    $('btnCloseModal').addEventListener('click', () => closeModal(false));
     $('modalBackdrop').addEventListener('click', (e) => {
-      if (e.target === $('modalBackdrop')) closeModal();
+      if (e.target === $('modalBackdrop')) closeModal(false);
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (!$('modalBackdrop').classList.contains('hidden')) closeModal();
-        else if (!$('rxReportOverlay').classList.contains('hidden')) closeReportPreview();
+        if (!$('modalBackdrop').classList.contains('hidden')) closeModal(false);
+        else if (!$('rxReportOverlay').classList.contains('hidden')) closeReportPreview(false);
       }
     });
 
@@ -1514,7 +1589,13 @@
   // ==================== SERVICE WORKER ====================
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
     }
   }
 
@@ -1522,6 +1603,7 @@
   async function init() {
     initTheme();
     bindEvents();
+    initHistoryNavigation();
     appState = await loadState();
     analytics = computeAnalytics(appState);
     renderAll();
